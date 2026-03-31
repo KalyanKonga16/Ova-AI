@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ova AI – Women's Health Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #C4556A;
+    --rose-light: #F5E8EC;
+    --rose-mid: #E8B4BF;
+    --rose-dark: #8B2E42;
+    --sage: #6B8F71;
+    --sage-light: #EAF1EB;
+    --mauve: #9B7FA0;
+    --mauve-light: #F0EBF2;
+    --cream: #FBF7F4;
+    --ink: #2A1F24;
+    --ink-muted: #6B5B62;
+    --border: rgba(196,85,106,0.15);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(251,247,244,0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .nav-brand {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem; color: var(--rose);
+    display: flex; align-items: center; gap: 8px;
+    cursor: pointer;
+  }
+  .nav-brand svg { width: 28px; height: 28px; }
+  .nav-links { display: flex; gap: 4px; }
+  .nav-links button {
+    background: none; border: none; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 0.85rem;
+    color: var(--ink-muted); padding: 6px 14px; border-radius: 20px;
+    transition: all 0.2s;
+  }
+  .nav-links button:hover { background: var(--rose-light); color: var(--rose); }
+  .nav-links button.active { background: var(--rose-light); color: var(--rose); font-weight: 500; }
+
+  /* ── PAGES ── */
+  .page { display: none; padding-top: 60px; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ── HERO ── */
+  #page-home {
+    background: linear-gradient(160deg, var(--cream) 0%, #F5E8EC 60%, #EAF1EB 100%);
+  }
+  .hero {
+    max-width: 900px; margin: 0 auto;
+    padding: 80px 2rem 60px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+  }
+  .hero-text h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 3rem; line-height: 1.15;
+    color: var(--ink);
+  }
+  .hero-text h1 em { color: var(--rose); font-style: italic; }
+  .hero-text p {
+    margin-top: 1.2rem;
+    font-size: 1.05rem; color: var(--ink-muted); line-height: 1.7;
+  }
+  .hero-btns { margin-top: 2rem; display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--rose); color: #fff; border: none;
+    padding: 13px 28px; border-radius: 30px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-primary:hover { background: var(--rose-dark); transform: translateY(-1px); }
+  .btn-outline {
+    background: transparent; color: var(--rose);
+    border: 1.5px solid var(--rose);
+    padding: 12px 28px; border-radius: 30px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-outline:hover { background: var(--rose-light); }
+  .hero-visual {
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .stat-card {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 22px;
+    box-shadow: 0 2px 12px rgba(196,85,106,0.08);
+  }
+  .stat-card .stat-num {
+    font-size: 2rem; font-weight: 600; color: var(--rose);
+    font-family: 'DM Serif Display', serif;
+  }
+  .stat-card .stat-label {
+    font-size: 0.82rem; color: var(--ink-muted); margin-top: 2px;
+  }
+  .features-grid {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 16px;
+    max-width: 900px; margin: 0 auto; padding: 0 2rem 80px;
+  }
+  .feat-card {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px 18px;
+    cursor: pointer; transition: all 0.25s;
+    text-align: center;
+  }
+  .feat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(196,85,106,0.12); }
+  .feat-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: var(--rose-light);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 12px; font-size: 22px;
+  }
+  .feat-card h3 { font-size: 0.9rem; font-weight: 600; color: var(--ink); }
+  .feat-card p { font-size: 0.78rem; color: var(--ink-muted); margin-top: 6px; line-height: 1.5; }
+
+  /* ── SECTION WRAPPER ── */
+  .section-wrap { max-width: 860px; margin: 0 auto; padding: 50px 2rem 80px; }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem; color: var(--ink); margin-bottom: 8px;
+  }
+  .section-title em { color: var(--rose); font-style: italic; }
+  .section-sub { font-size: 0.95rem; color: var(--ink-muted); margin-bottom: 36px; line-height: 1.6; }
+
+  /* ── SYMPTOM CHECKER ── */
+  .checker-progress {
+    display: flex; gap: 8px; margin-bottom: 32px;
+  }
+  .progress-step {
+    flex: 1; height: 4px; background: var(--border);
+    border-radius: 2px; transition: background 0.3s;
+  }
+  .progress-step.done { background: var(--rose); }
+  .checker-card {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 32px;
+  }
+  .checker-step { display: none; }
+  .checker-step.active { display: block; }
+  .checker-step h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.35rem; color: var(--ink); margin-bottom: 6px;
+  }
+  .checker-step .step-hint {
+    font-size: 0.85rem; color: var(--ink-muted); margin-bottom: 22px;
+  }
+  .symptom-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+  }
+  .symptom-chip {
+    border: 1.5px solid var(--border); border-radius: 30px;
+    padding: 10px 16px; cursor: pointer; transition: all 0.18s;
+    font-size: 0.85rem; color: var(--ink-muted);
+    display: flex; align-items: center; gap: 8px;
+    user-select: none;
+  }
+  .symptom-chip:hover { border-color: var(--rose-mid); color: var(--rose); }
+  .symptom-chip.selected {
+    border-color: var(--rose); background: var(--rose-light);
+    color: var(--rose); font-weight: 500;
+  }
+  .symptom-chip .chip-check {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 1.5px solid currentColor;
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  }
+  .symptom-chip.selected .chip-check::after {
+    content: ''; display: block;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--rose);
+  }
+  .form-group { margin-bottom: 20px; }
+  .form-group label { font-size: 0.85rem; color: var(--ink-muted); display: block; margin-bottom: 6px; }
+  .form-group input, .form-group select {
+    width: 100%; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 10px 14px; font-size: 0.9rem; font-family: 'DM Sans', sans-serif;
+    color: var(--ink); background: var(--cream); outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--rose); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .checker-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; }
+  .btn-ghost {
+    background: none; border: 1px solid var(--border);
+    padding: 10px 22px; border-radius: 30px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 0.88rem; color: var(--ink-muted);
+    transition: all 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--rose-mid); color: var(--rose); }
+  .step-counter { font-size: 0.8rem; color: var(--ink-muted); }
+
+  /* Risk Result */
+  .risk-result { text-align: center; padding: 10px 0 0; }
+  .risk-donut {
+    width: 140px; height: 140px; margin: 0 auto 20px;
+    position: relative;
+  }
+  .risk-donut svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .risk-donut .risk-label {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    transform: none;
+  }
+  .risk-score-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem; color: var(--rose); line-height: 1;
+  }
+  .risk-score-label { font-size: 0.7rem; color: var(--ink-muted); }
+  .risk-level {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem; margin-bottom: 8px;
+  }
+  .risk-desc { font-size: 0.88rem; color: var(--ink-muted); max-width: 460px; margin: 0 auto 24px; line-height: 1.6; }
+  .risk-flags {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 24px;
+  }
+  .flag-tag {
+    background: var(--rose-light); color: var(--rose);
+    border-radius: 20px; padding: 5px 14px; font-size: 0.78rem; font-weight: 500;
+  }
+  .result-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  /* ── CHATBOT ── */
+  #page-chat { background: var(--cream); }
+  .chat-layout {
+    max-width: 860px; margin: 0 auto; padding: 50px 2rem 80px;
+    display: grid; grid-template-columns: 220px 1fr; gap: 24px;
+  }
+  .chat-sidebar {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; height: fit-content;
+    position: sticky; top: 80px;
+  }
+  .chat-sidebar h4 {
+    font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--ink-muted); margin-bottom: 14px;
+  }
+  .quick-q {
+    display: block; width: 100%; text-align: left;
+    background: none; border: none; cursor: pointer;
+    padding: 8px 12px; border-radius: var(--radius-sm);
+    font-size: 0.82rem; color: var(--ink-muted); line-height: 1.4;
+    transition: all 0.18s;
+  }
+  .quick-q:hover { background: var(--rose-light); color: var(--rose); }
+  .chat-main {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: var(--radius); display: flex; flex-direction: column;
+    min-height: 560px;
+  }
+  .chat-header {
+    padding: 18px 24px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .chat-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--rose-light); display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .chat-header-info h4 { font-size: 0.92rem; font-weight: 600; color: var(--ink); }
+  .chat-header-info span { font-size: 0.75rem; color: var(--sage); }
+  .chat-messages {
+    flex: 1; padding: 20px 24px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 16px;
+    max-height: 400px;
+  }
+  .msg { display: flex; gap: 10px; align-items: flex-start; max-width: 85%; }
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+  .msg-bubble {
+    background: var(--cream); border: 1px solid var(--border);
+    border-radius: 14px 14px 14px 4px;
+    padding: 10px 14px; font-size: 0.87rem; line-height: 1.6; color: var(--ink);
+  }
+  .msg.user .msg-bubble {
+    background: var(--rose); color: #fff; border-color: transparent;
+    border-radius: 14px 14px 4px 14px;
+  }
+  .msg-icon {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--rose-light); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+  }
+  .msg.user .msg-icon { background: var(--rose-mid); }
+  .typing-dots { display: flex; gap: 4px; padding: 4px 0; }
+  .typing-dots span {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--rose-mid);
+    animation: bounce 1.2s ease-in-out infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+  .chat-input-area {
+    padding: 16px 24px; border-top: 1px solid var(--border);
+    display: flex; gap: 10px; align-items: flex-end;
+  }
+  .chat-input {
+    flex: 1; border: 1px solid var(--border); border-radius: 24px;
+    padding: 10px 18px; font-size: 0.9rem; font-family: 'DM Sans', sans-serif;
+    color: var(--ink); background: var(--cream); outline: none; resize: none;
+    transition: border-color 0.2s; max-height: 120px; overflow-y: auto;
+  }
+  .chat-input:focus { border-color: var(--rose); }
+  .chat-send {
+    width: 40px; height: 40px; border-radius: 50%; border: none;
+    background: var(--rose); color: #fff; cursor: pointer; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; flex-shrink: 0;
+  }
+  .chat-send:hover { background: var(--rose-dark); transform: scale(1.05); }
+  .disclaimer {
+    font-size: 0.72rem; color: var(--ink-muted);
+    text-align: center; padding: 6px 24px; border-top: 1px solid var(--border);
+  }
+
+  /* FIX #2 — Markdown list styles for chat bubbles */
+  .msg-list {
+    margin: 4px 0 4px 18px;
+    padding: 0;
+  }
+  .msg-list li { margin: 2px 0; }
+
+  /* ── TELEMEDICINE ── */
+  .filters-bar { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+  .filter-btn {
+    border: 1.5px solid var(--border); border-radius: 20px;
+    padding: 7px 16px; background: #fff; cursor: pointer;
+    font-size: 0.83rem; color: var(--ink-muted); transition: all 0.18s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--rose); background: var(--rose-light); color: var(--rose);
+  }
+  .doctors-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+  }
+  .doctor-card {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+    transition: all 0.2s;
+  }
+  .doctor-card:hover { box-shadow: 0 4px 20px rgba(196,85,106,0.1); }
+  .doctor-top { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+  .doctor-avatar {
+    width: 56px; height: 56px; border-radius: 50%;
+    object-fit: cover; flex-shrink: 0;
+  }
+  .doctor-avatar-placeholder {
+    width: 56px; height: 56px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; font-weight: 600; color: #fff;
+  }
+  .doctor-name { font-weight: 600; font-size: 0.95rem; color: var(--ink); }
+  .doctor-spec { font-size: 0.78rem; color: var(--ink-muted); margin-top: 2px; }
+  .doctor-meta { display: flex; gap: 12px; margin-top: 6px; }
+  .doc-badge {
+    font-size: 0.75rem; padding: 3px 10px; border-radius: 12px;
+  }
+  .badge-available { background: #EAF1EB; color: var(--sage); }
+  .badge-busy { background: #FBF0E0; color: #B07A30; }
+  .doc-rating { font-size: 0.8rem; color: var(--ink-muted); }
+  .doctor-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .doc-tag {
+    font-size: 0.72rem; background: var(--mauve-light); color: var(--mauve);
+    border-radius: 12px; padding: 3px 10px;
+  }
+  .doctor-footer { display: flex; gap: 8px; justify-content: space-between; align-items: center; }
+  .doc-fee { font-size: 0.82rem; color: var(--ink-muted); }
+  .doc-fee span { font-weight: 600; color: var(--ink); font-size: 0.95rem; }
+  .btn-book {
+    background: var(--rose); color: #fff; border: none;
+    padding: 8px 18px; border-radius: 20px; cursor: pointer;
+    font-size: 0.83rem; font-family: 'DM Sans', sans-serif; font-weight: 500;
+    transition: all 0.2s;
+  }
+  .btn-book:hover { background: var(--rose-dark); }
+
+  /* Booking Modal */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(42,31,36,0.4); z-index: 200;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: var(--radius);
+    padding: 32px; max-width: 480px; width: 90%; max-height: 90vh; overflow-y: auto;
+  }
+  .modal h3 { font-family: 'DM Serif Display', serif; font-size: 1.4rem; margin-bottom: 20px; }
+  .slot-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin: 12px 0 20px; }
+  .time-slot {
+    border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 8px; text-align: center; cursor: pointer; font-size: 0.82rem;
+    transition: all 0.18s; color: var(--ink-muted);
+  }
+  .time-slot:hover { border-color: var(--rose); color: var(--rose); }
+  .time-slot.selected { background: var(--rose); color: #fff; border-color: var(--rose); }
+  .time-slot.taken { opacity: 0.4; cursor: not-allowed; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+  .confirm-msg {
+    display: none; text-align: center; padding: 20px 0;
+  }
+  .confirm-msg .confirm-icon { font-size: 3rem; margin-bottom: 12px; }
+  .confirm-msg h4 { font-family: 'DM Serif Display', serif; font-size: 1.3rem; color: var(--sage); }
+  .confirm-msg p { font-size: 0.85rem; color: var(--ink-muted); margin-top: 8px; }
+
+  /* ── REPORTS ── */
+  .report-form-card {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 32px; margin-bottom: 24px;
+  }
+  .upload-zone {
+    border: 2px dashed var(--border); border-radius: var(--radius);
+    padding: 36px; text-align: center; cursor: pointer; transition: all 0.2s;
+    background: var(--cream);
+  }
+  .upload-zone:hover { border-color: var(--rose-mid); background: var(--rose-light); }
+  .upload-zone.dragging { border-color: var(--rose); background: var(--rose-light); }
+  .upload-icon { font-size: 2.5rem; margin-bottom: 10px; }
+  .upload-text { font-size: 0.88rem; color: var(--ink-muted); }
+  .upload-text strong { color: var(--rose); }
+  .upload-list { margin-top: 14px; }
+  .uploaded-file {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--sage-light); border-radius: 8px; padding: 8px 14px;
+    font-size: 0.82rem; color: var(--ink); margin-top: 6px;
+  }
+  .report-preview {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 32px; display: none;
+  }
+  .report-preview.visible { display: block; }
+  .report-header {
+    border-bottom: 2px solid var(--rose-light); padding-bottom: 20px; margin-bottom: 24px;
+  }
+  .report-title {
+    font-family: 'DM Serif Display', serif; font-size: 1.8rem; color: var(--rose);
+  }
+  .report-meta { font-size: 0.8rem; color: var(--ink-muted); margin-top: 4px; }
+  .report-section { margin-bottom: 24px; }
+  .report-section h4 {
+    font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--ink-muted); margin-bottom: 12px; padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .report-row { display: flex; justify-content: space-between; padding: 6px 0; }
+  .report-row .label { font-size: 0.85rem; color: var(--ink-muted); }
+  .report-row .value { font-size: 0.85rem; font-weight: 500; color: var(--ink); }
+  .report-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 500;
+  }
+  .report-badge.high { background: #FCEBEB; color: #C03030; }
+  .report-badge.moderate { background: #FBF0E0; color: #A07030; }
+  .report-badge.low { background: var(--sage-light); color: var(--sage); }
+  .rec-item {
+    display: flex; gap: 12px; padding: 10px 0;
+    border-bottom: 1px solid var(--border); align-items: flex-start;
+  }
+  .rec-item:last-child { border-bottom: none; }
+  .rec-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--rose-light); color: var(--rose);
+    font-size: 0.75rem; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .rec-text { font-size: 0.85rem; color: var(--ink); line-height: 1.5; }
+  .report-actions { display: flex; gap: 12px; margin-top: 24px; }
+
+  /* ── LOADING SPINNER ── */
+  .spinner {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 3px solid var(--rose-light); border-top-color: var(--rose);
+    animation: spin 0.8s linear infinite; margin: 0 auto;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .generating-state { text-align: center; padding: 40px 0; display: none; }
+  .generating-state p { font-size: 0.85rem; color: var(--ink-muted); margin-top: 12px; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border); padding: 28px 2rem;
+    text-align: center; font-size: 0.78rem; color: var(--ink-muted);
+    background: #fff;
+  }
+  footer strong { color: var(--rose); }
+
+  @media (max-width: 680px) {
+    .hero { grid-template-columns: 1fr; gap: 30px; padding: 50px 1.5rem 40px; }
+    .hero-text h1 { font-size: 2.2rem; }
+    .features-grid { grid-template-columns: 1fr 1fr; }
+    .symptom-grid { grid-template-columns: 1fr; }
+    .doctors-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .chat-layout { grid-template-columns: 1fr; }
+    .chat-sidebar { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="api-banner" style="display:flex;position:fixed;top:0;left:0;right:0;z-index:999;background:#FFF3CD;border-bottom:1px solid #E6C84A;padding:10px 20px;align-items:center;gap:12px;flex-wrap:wrap;">
+  <span style="font-size:0.82rem;color:#7A5C00;font-weight:500;">⚙️ <strong>Local Setup Required:</strong> Enter your Google Gemini API key to enable AI features.</span>
+  <input id="api-key-input" type="password" placeholder="AIzaSy..." style="flex:1;min-width:260px;max-width:400px;border:1px solid #C8A800;border-radius:6px;padding:6px 12px;font-size:0.82rem;background:#FFFBEA;outline:none;">
+  <button onclick="saveApiKey(document.getElementById('api-key-input').value)" style="background:#C4556A;color:#fff;border:none;border-radius:6px;padding:7px 16px;font-size:0.82rem;cursor:pointer;font-weight:500;">Save Key</button>
+  <a href="https://aistudio.google.com/app/apikey" target="_blank" style="font-size:0.78rem;color:#7A5C00;text-decoration:underline;">Get a free key →</a>
+  <button onclick="document.getElementById('api-banner').style.display='none'" style="background:none;border:none;font-size:1.1rem;cursor:pointer;color:#7A5C00;margin-left:auto;">✕</button>
+</div>
+
+<script>
+  if (!localStorage.getItem('ova_gemini_api_key_v2')) {
+    document.getElementById('api-banner').style.display = 'flex';
+  } else {
+    document.getElementById('api-banner').style.display = 'none';
+  }
+</script>
+
+<nav>
+  <div class="nav-brand" onclick="showPage('home')">
+    <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="14" cy="14" r="13" fill="#F5E8EC"/>
+      <path d="M14 7C10.13 7 7 10.13 7 14s3.13 7 7 7 7-3.13 7-7-3.13-7-7-7zm0 2c2.76 0 5 2.24 5 5 0 .55-.08 1.08-.24 1.58L9.42 9.24C10.49 8.45 11.69 9 14 9zm0 10c-2.76 0-5-2.24-5-5 0-.55.08-1.08.24-1.58l9.34 9.34C17.51 18.55 15.84 19 14 19z" fill="#C4556A"/>
+    </svg>
+    Ova AI
+  </div>
+  <div class="nav-links">
+    <button id="nav-home" class="active" onclick="showPage('home')">Home</button>
+    <button id="nav-checker" onclick="showPage('checker')">Symptom Check</button>
+    <button id="nav-chat" onclick="showPage('chat')">AI Chat</button>
+    <button id="nav-doctors" onclick="showPage('doctors')">Doctors</button>
+    <button id="nav-report" onclick="showPage('report')">My Report</button>
+  </div>
+</nav>
+
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-text">
+      <h1>Your health,<br><em>understood.</em></h1>
+      <p>Ova AI is a comprehensive women's health platform for early detection and management of PCOS, PCOD, and related conditions — powered by AI, guided by care.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showPage('checker')">Check My Symptoms</button>
+        <button class="btn-outline" onclick="showPage('chat')">Ask the AI</button>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="stat-card">
+        <div class="stat-num">1 in 10</div>
+        <div class="stat-label">Women of reproductive age have PCOS worldwide</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">2+ yrs</div>
+        <div class="stat-label">Average time to receive a PCOS diagnosis without a tool</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">70%</div>
+        <div class="stat-label">Of cases go undiagnosed — we can change that</div>
+      </div>
+    </div>
+  </div>
+  <div class="features-grid">
+    <div class="feat-card" onclick="showPage('checker')">
+      <div class="feat-icon">🩺</div>
+      <h3>Symptom Checker</h3>
+      <p>Multi-step PCOS/PCOD-specific questionnaire with personalised risk scoring</p>
+    </div>
+    <div class="feat-card" onclick="showPage('chat')">
+      <div class="feat-icon">💬</div>
+      <h3>AI Health Chat</h3>
+      <p>Preliminary health guidance from an AI trained on women's health knowledge</p>
+    </div>
+    <div class="feat-card" onclick="showPage('doctors')">
+      <div class="feat-icon">👩‍⚕️</div>
+      <h3>Find Doctors</h3>
+      <p>Connect with gynaecologists and endocrinologists for telemedicine consultations</p>
+    </div>
+    <div class="feat-card" onclick="showPage('report')">
+      <div class="feat-icon">📄</div>
+      <h3>Health Reports</h3>
+      <p>Upload scans and lab results to receive AI-generated downloadable health reports</p>
+    </div>
+  </div>
+</div>
+
+<div id="page-checker" class="page">
+  <div class="section-wrap">
+    <h2 class="section-title">Symptom <em>Checker</em></h2>
+    <p class="section-sub">Answer a few questions to receive your personalised PCOS/PCOD risk assessment. This is for informational purposes — not a medical diagnosis.</p>
+
+    <div class="checker-progress">
+      <div class="progress-step done" id="prog-1"></div>
+      <div class="progress-step" id="prog-2"></div>
+      <div class="progress-step" id="prog-3"></div>
+      <div class="progress-step" id="prog-4"></div>
+    </div>
+
+    <div class="checker-card">
+      <div class="checker-step active" id="step-1">
+        <h3>Basic Information</h3>
+        <p class="step-hint">Step 1 of 4 — Tell us a bit about yourself</p>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Age</label>
+            <input type="number" id="user-age" placeholder="e.g. 24" min="13" max="55">
+          </div>
+          <div class="form-group">
+            <label>BMI (optional)</label>
+            <input type="number" id="user-bmi" placeholder="e.g. 23.5">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Cycle regularity</label>
+            <select id="user-cycle">
+              <option value="">Select...</option>
+              <option value="regular">Regular (21–35 days)</option>
+              <option value="irregular">Irregular</option>
+              <option value="absent">Absent / very rare</option>
+              <option value="heavy">Regular but very heavy</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Family history of PCOS?</label>
+            <select id="user-family">
+              <option value="">Select...</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+              <option value="unsure">Unsure</option>
+            </select>
+          </div>
+        </div>
+        <div class="checker-nav">
+          <span class="step-counter">1 / 4</span>
+          <button class="btn-primary" onclick="gotoStep(2)">Next →</button>
+        </div>
+      </div>
+
+      <div class="checker-step" id="step-2">
+        <h3>Menstrual & Hormonal Symptoms</h3>
+        <p class="step-hint">Step 2 of 4 — Select all that apply to you</p>
+        <div class="symptom-grid" id="symptoms-hormonal">
+          <div class="symptom-chip" data-score="3" onclick="toggleChip(this)"><div class="chip-check"></div>Irregular or missed periods</div>
+          <div class="symptom-chip" data-score="3" onclick="toggleChip(this)"><div class="chip-check"></div>Heavy or prolonged bleeding</div>
+          <div class="symptom-chip" data-score="2" onclick="toggleChip(this)"><div class="chip-check"></div>Spotting between periods</div>
+          <div class="symptom-chip" data-score="3" onclick="toggleChip(this)"><div class="chip-check"></div>Difficulty conceiving</div>
+          <div class="symptom-chip" data-score="2" onclick="toggleChip(this)"><div class="chip-check"></div>Pelvic pain / discomfort</div>
+          <div class="symptom-chip" data-score="2" onclick="toggleChip(this)"><div class="chip-check"></div>Bloating around period</div>
+        </div>
+        <div class="checker-nav">
+          <button class="btn-ghost" onclick="gotoStep(1)">← Back</button>
+          <span class="step-counter">2 / 4</span>
+          <button class="btn-primary" onclick="gotoStep(3)">Next →</button>
+        </div>
+      </div>
+
+      <div class="checker-step" id="step-3">
+        <h3>Physical & Androgen Symptoms</h3>
+        <p class="step-hint">Step 3 of 4 — These are common in elevated androgen levels</p>
+        <div class="symptom-grid" id="symptoms-physical">
+          <div class="symptom-chip" data-score="3" onclick="toggleChip(this)"><div class="chip-check"></div>Excess facial / body hair</div>
+          <div class="symptom-chip" data-score="2" onclick="toggleChip(this)"><div class="chip-check"></div>Acne (chin, jawline, back)</div>
+          <div class="symptom-chip" data-score="2" onclick="toggleChip(this)"><div class="chip-check"></div>Oily skin</div>
+          <div class="symptom-chip" data-score="2" onclick="toggleChip(this)"><div class="chip-check"></div>Thinning hair / scalp hair loss</div>
+          <div class="symptom-chip" data-score="1" onclick="toggleChip(this)"><div class="chip-check"></div>Skin darkening (neck, groin)</div>
+          <div class="symptom-chip" data-score="1" onclick="toggleChip(this)"><div class="chip-check"></div>Weight gain, hard to lose</div>
+        </div>
+        <div class="checker-nav">
+          <button class="btn-ghost" onclick="gotoStep(2)">← Back</button>
+          <span class="step-counter">3 / 4</span>
+          <button class="btn-primary" onclick="gotoStep(4)">Next →</button>
+        </div>
+      </div>
+
+      <div class="checker-step" id="step-4">
+        <h3>Metabolic & Lifestyle Symptoms</h3>
+        <p class="step-hint">Step 4 of 4 — Final check before your results</p>
+        <div class="symptom-grid" id="symptoms-metabolic">
+          <div class="symptom-chip" data-score="2" onclick="toggleChip(this)"><div class="chip-check"></div>Fatigue / low energy</div>
+          <div class="symptom-chip" data-score="2" onclick="toggleChip(this)"><div class="chip-check"></div>Mood swings / anxiety</div>
+          <div class="symptom-chip" data-score="1" onclick="toggleChip(this)"><div class="chip-check"></div>Sleep disturbances</div>
+          <div class="symptom-chip" data-score="2" onclick="toggleChip(this)"><div class="chip-check"></div>Frequent sugar cravings</div>
+          <div class="symptom-chip" data-score="1" onclick="toggleChip(this)"><div class="chip-check"></div>Headaches</div>
+          <div class="symptom-chip" data-score="1" onclick="toggleChip(this)"><div class="chip-check"></div>Brain fog / poor concentration</div>
+        </div>
+        <div class="checker-nav">
+          <button class="btn-ghost" onclick="gotoStep(3)">← Back</button>
+          <span class="step-counter">4 / 4</span>
+          <button class="btn-primary" onclick="showResults()">Get My Results →</button>
+        </div>
+      </div>
+
+      <div class="checker-step" id="step-result">
+        <div class="risk-result">
+          <div class="risk-donut">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#F5E8EC" stroke-width="12"/>
+              <circle id="risk-arc" cx="60" cy="60" r="50" fill="none" stroke="#C4556A" stroke-width="12"
+                stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314"/>
+            </svg>
+            <div class="risk-label">
+              <span class="risk-score-num" id="risk-score-display">0</span>
+              <span class="risk-score-label">/ 100</span>
+            </div>
+          </div>
+          <div class="risk-level" id="risk-level-text"></div>
+          <div class="risk-desc" id="risk-desc-text"></div>
+          <div class="risk-flags" id="risk-flags"></div>
+          <div class="result-actions">
+            <button class="btn-outline" onclick="showPage('chat')">💬 Ask the AI</button>
+            <button class="btn-primary" onclick="showPage('report')">📄 Generate Report</button>
+            <button class="btn-outline" onclick="showPage('doctors')">👩‍⚕️ Find a Doctor</button>
+          </div>
+          <div style="margin-top:20px;">
+            <button class="btn-ghost" onclick="resetChecker()">↺ Retake Assessment</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="page-chat" class="page">
+  <div class="chat-layout">
+    <div class="chat-sidebar">
+      <h4>Quick Questions</h4>
+      <button class="quick-q" onclick="sendQuickQ('What are the main symptoms of PCOS I should know about?')">What are the main symptoms of PCOS?</button>
+      <button class="quick-q" onclick="sendQuickQ('What lifestyle changes help manage PCOS naturally?')">Lifestyle changes for PCOS</button>
+      <button class="quick-q" onclick="sendQuickQ('What tests are done to diagnose PCOS?')">How is PCOS diagnosed?</button>
+      <button class="quick-q" onclick="sendQuickQ('What is the difference between PCOS and PCOD?')">PCOS vs PCOD — difference?</button>
+      <button class="quick-q" onclick="sendQuickQ('Can PCOS affect fertility and what are the options?')">PCOS and fertility</button>
+      <button class="quick-q" onclick="sendQuickQ('What foods should I avoid if I have PCOS?')">Foods to avoid with PCOS</button>
+      <button class="quick-q" onclick="sendQuickQ('What are the treatment options for PCOS?')">PCOS treatment options</button>
+    </div>
+    <div class="chat-main">
+      <div class="chat-header">
+        <div class="chat-avatar">🌸</div>
+        <div class="chat-header-info">
+          <h4>Ova AI Health Assistant</h4>
+          <span>● Online — Preliminary health guidance only</span>
+        </div>
+      </div>
+      <div class="chat-messages" id="chat-messages">
+        <div class="msg">
+          <div class="msg-icon">🌸</div>
+          <div class="msg-bubble">Hello! I'm Ova, your women's health AI assistant. I can answer questions about PCOS, PCOD, menstrual health, and related conditions.<br><br>Please note: I provide <strong>preliminary guidance only</strong> and am not a substitute for professional medical advice. How can I help you today?</div>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <textarea class="chat-input" id="chat-input" rows="1" placeholder="Ask me about PCOS, symptoms, lifestyle..." onkeydown="chatKeydown(event)"></textarea>
+        <button class="chat-send" onclick="sendChat()">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M14 8L2 2L5 8L2 14L14 8Z" fill="white"/>
+          </svg>
+        </button>
+      </div>
+      <div class="disclaimer">⚠ This AI provides general information only — always consult a qualified healthcare professional for medical advice.</div>
+    </div>
+  </div>
+</div>
+
+<div id="page-doctors" class="page">
+  <div class="section-wrap">
+    <h2 class="section-title">Find a <em>Doctor</em></h2>
+    <p class="section-sub">Connect with specialists in PCOS, reproductive health, and endocrinology for telemedicine consultations.</p>
+
+    <div class="filters-bar">
+      <button class="filter-btn active" onclick="filterDocs('all', this)">All Specialists</button>
+      <button class="filter-btn" onclick="filterDocs('gynae', this)">Gynaecology</button>
+      <button class="filter-btn" onclick="filterDocs('endo', this)">Endocrinology</button>
+      <button class="filter-btn" onclick="filterDocs('repro', this)">Reproductive Medicine</button>
+      <button class="filter-btn" onclick="filterDocs('available', this)">Available Now</button>
+    </div>
+
+    <div class="doctors-grid" id="doctors-grid"></div>
+  </div>
+</div>
+
+<div id="page-report" class="page">
+  <div class="section-wrap">
+    <h2 class="section-title">Health <em>Report</em></h2>
+    <p class="section-sub">Upload your medical images or lab reports and receive an AI-generated health summary you can share with your doctor.</p>
+
+    <div class="report-form-card">
+      <h3 style="font-family:'DM Serif Display',serif; font-size:1.2rem; margin-bottom:18px; color:var(--ink)">Patient Information</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="rep-name" placeholder="Your name">
+        </div>
+        <div class="form-group">
+          <label>Age</label>
+          <input type="number" id="rep-age" placeholder="e.g. 26">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Primary Concern</label>
+          <select id="rep-concern">
+            <option value="">Select...</option>
+            <option>PCOS / PCOD Assessment</option>
+            <option>Irregular Menstrual Cycle</option>
+            <option>Fertility Concern</option>
+            <option>Hormonal Imbalance</option>
+            <option>Routine Gynaecological Check</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Last Period Date (approx.)</label>
+          <input type="date" id="rep-period">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Brief description of symptoms / notes for doctor</label>
+        <textarea id="rep-notes" style="width:100%;border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-family:'DM Sans',sans-serif;font-size:0.9rem;background:var(--cream);outline:none;resize:vertical;min-height:80px;color:var(--ink)" placeholder="e.g. Irregular periods for 8 months, facial hair, fatigue..."></textarea>
+      </div>
+
+      <div class="upload-zone" id="upload-zone"
+        ondragover="event.preventDefault(); this.classList.add('dragging')"
+        ondragleave="this.classList.remove('dragging')"
+        ondrop="handleDrop(event)"
+        onclick="document.getElementById('file-input').click()">
+        <div class="upload-icon">📎</div>
+        <div class="upload-text">
+          <strong>Click to upload</strong> or drag & drop<br>
+          Ultrasound reports, blood work PDFs, or images
+        </div>
+        <input type="file" id="file-input" style="display:none" multiple accept=".pdf,.jpg,.jpeg,.png" onchange="handleFiles(this.files)">
+      </div>
+      <div class="upload-list" id="upload-list"></div>
+
+      <div style="margin-top:22px;display:flex;gap:12px">
+        <button class="btn-primary" onclick="generateReport()">Generate AI Report</button>
+        <span style="font-size:0.8rem;color:var(--ink-muted);align-self:center">Report is generated using AI and is for informational use only</span>
+      </div>
+    </div>
+
+    <div class="generating-state" id="generating-state">
+      <div class="spinner"></div>
+      <p>Ova AI is analysing your information and generating your personalised health report…</p>
+    </div>
+
+    <div class="report-preview" id="report-preview">
+      <div class="report-header">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <div class="report-title">Ova AI Health Report</div>
+            <div class="report-meta" id="report-meta"></div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--rose)">Ova AI</div>
+            <div style="font-size:0.72rem;color:var(--ink-muted)">AI-Generated Summary</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="report-section">
+        <h4>Risk Assessment</h4>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px" id="report-risk-badges"></div>
+        <div class="report-row"><span class="label">Overall PCOS Risk Score</span><span class="value" id="rep-risk-score">—</span></div>
+        <div class="report-row"><span class="label">Hormonal Symptoms</span><span class="value" id="rep-hormonal">—</span></div>
+        <div class="report-row"><span class="label">Androgen Indicators</span><span class="value" id="rep-androgen">—</span></div>
+        <div class="report-row"><span class="label">Metabolic Flags</span><span class="value" id="rep-metabolic">—</span></div>
+      </div>
+
+      <div class="report-section">
+        <h4>Reported Symptoms Summary</h4>
+        <div id="report-symptoms-list"></div>
+      </div>
+
+      <div class="report-section">
+        <h4>AI-Generated Recommendations</h4>
+        <div id="report-recs"></div>
+      </div>
+
+      <div class="report-section">
+        <h4>Suggested Next Steps</h4>
+        <div id="report-nextsteps"></div>
+      </div>
+
+      <p style="font-size:0.74rem;color:var(--ink-muted);border-top:1px solid var(--border);padding-top:14px;margin-top:10px">
+        ⚠ This report is AI-generated for informational purposes only and does not constitute a medical diagnosis. Please consult a qualified healthcare professional before making any medical decisions.
+      </p>
+
+      <div class="report-actions">
+        <button class="btn-primary" onclick="downloadReport()">⬇ Download Report</button>
+        <button class="btn-outline" onclick="showPage('doctors')">👩‍⚕️ Book a Consultation</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <h3>Book a Consultation</h3>
+    <div id="modal-content">
+      <div style="display:flex;gap:14px;align-items:center;padding:14px;background:var(--rose-light);border-radius:var(--radius-sm);margin-bottom:20px">
+        <div id="modal-doc-avatar" class="doctor-avatar-placeholder" style="width:44px;height:44px;font-size:1.1rem"></div>
+        <div>
+          <div style="font-weight:600;font-size:0.95rem" id="modal-doc-name"></div>
+          <div style="font-size:0.78rem;color:var(--ink-muted)" id="modal-doc-spec"></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Select Date</label>
+        <input type="date" id="book-date" oninput="updateSlots()">
+      </div>
+
+      <label style="font-size:0.85rem;color:var(--ink-muted);display:block;margin-bottom:6px">Select Time Slot</label>
+      <div class="slot-grid" id="slot-grid"></div>
+
+      <div class="form-group">
+        <label>Consultation Type</label>
+        <select id="book-type">
+          <option>Video Call</option>
+          <option>Audio Call</option>
+          <option>Chat Consultation</option>
+        </select>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="closeModal()">Cancel</button>
+        <button class="btn-primary" onclick="confirmBooking()">Confirm Booking</button>
+      </div>
+    </div>
+
+    <div class="confirm-msg" id="confirm-msg">
+      <div class="confirm-icon">✅</div>
+      <h4>Appointment Confirmed!</h4>
+      <p id="confirm-details"></p>
+      <div style="margin-top:20px">
+        <button class="btn-primary" onclick="closeModal()">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <strong>Ova AI</strong><br>
+  <span>For educational and research purposes only. Not a substitute for professional medical advice.</span>
+</footer>
+
+<script>
+// ── NAVIGATION ──
+// FIX #7 & #8: Reset upload list and hide stuck spinner on report page revisit
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const nb = document.getElementById('nav-' + id);
+  if (nb) nb.classList.add('active');
+  window.scrollTo(0, 0);
+
+  // FIX #7: Clear uploaded files list on each fresh visit to report page
+  // FIX #8: Hide generating-state spinner if no generation is in progress
+  if (id === 'report') {
+    if (!isGenerating) {
+      document.getElementById('generating-state').style.display = 'none';
+      uploadedFiles = [];
+      document.getElementById('upload-list').innerHTML = '';
+      document.getElementById('file-input').value = '';
+    }
+  }
+}
+
+// ── SYMPTOM CHECKER ──
+let checkerStep = 1;
+
+// FIX #1: Recompute all progress bars based on target step direction
+// Previously, going backward still marked skipped steps as "done".
+function gotoStep(n) {
+  // Hide current step
+  const currentStepEl = document.getElementById('step-' + checkerStep);
+  if (currentStepEl) currentStepEl.classList.remove('active');
+
+  // Show target step or result screen
+  if (n <= 4) {
+    document.getElementById('step-' + n).classList.add('active');
+  } else {
+    document.getElementById('step-result').classList.add('active');
+  }
+
+  // Recompute progress bars: steps 1..n are done, steps n+1..4 are not
+  for (let i = 1; i <= 4; i++) {
+    const prog = document.getElementById('prog-' + i);
+    if (prog) {
+      if (i <= n) {
+        prog.classList.add('done');
+      } else {
+        prog.classList.remove('done');
+      }
+    }
+  }
+
+  checkerStep = n;
+}
+
+function toggleChip(el) {
+  el.classList.toggle('selected');
+}
+
+function calcScore() {
+  let score = 0;
+  let maxScore = 0;
+  const chips = document.querySelectorAll('.symptom-chip');
+  chips.forEach(c => {
+    const s = parseInt(c.dataset.score || 1);
+    maxScore += s;
+    if (c.classList.contains('selected')) score += s;
+  });
+
+  const cycle = document.getElementById('user-cycle').value;
+  const family = document.getElementById('user-family').value;
+  if (cycle === 'irregular') score += 4;
+  if (cycle === 'absent') score += 6;
+  if (family === 'yes') score += 3;
+  maxScore += 13;
+
+  const bmi = parseFloat(document.getElementById('user-bmi').value);
+  if (bmi > 30) { score += 2; maxScore += 2; }
+
+  const normalized = Math.min(100, Math.round((score / maxScore) * 100));
+  return { normalized, score, selected: document.querySelectorAll('.symptom-chip.selected') };
+}
+
+function showResults() {
+  const { normalized, selected } = calcScore();
+  gotoStep(5);
+
+  const circumference = 314;
+  const offset = circumference - (normalized / 100) * circumference;
+  const arc = document.getElementById('risk-arc');
+  setTimeout(() => {
+    arc.style.transition = 'stroke-dashoffset 1.2s ease';
+    arc.style.strokeDashoffset = offset;
+    if (normalized >= 60) arc.style.stroke = '#C4556A';
+    else if (normalized >= 35) arc.style.stroke = '#C48830';
+    else arc.style.stroke = '#6B8F71';
+  }, 100);
+
+  let current = 0;
+  const display = document.getElementById('risk-score-display');
+  const interval = setInterval(() => {
+    current = Math.min(current + 2, normalized);
+    display.textContent = current;
+    if (current >= normalized) clearInterval(interval);
+  }, 20);
+
+  const levelEl = document.getElementById('risk-level-text');
+  const descEl = document.getElementById('risk-desc-text');
+  const flagsEl = document.getElementById('risk-flags');
+
+  flagsEl.innerHTML = '';
+  Array.from(selected).forEach(c => {
+    const tag = document.createElement('span');
+    tag.className = 'flag-tag';
+    tag.textContent = c.textContent.trim();
+    flagsEl.appendChild(tag);
+  });
+
+  if (normalized >= 60) {
+    levelEl.textContent = '⚠ High Risk Indicator';
+    levelEl.style.color = '#C4556A';
+    descEl.textContent = 'Your responses suggest several PCOS/PCOD indicators. We strongly recommend a consultation with a gynaecologist or endocrinologist for proper diagnosis. Please do not self-diagnose — this is a preliminary assessment only.';
+  } else if (normalized >= 35) {
+    levelEl.textContent = '⚡ Moderate Risk Indicator';
+    levelEl.style.color = '#C48830';
+    descEl.textContent = 'Your responses show some potential indicators. Monitoring your cycle, maintaining a healthy lifestyle, and discussing your symptoms with a doctor is advisable.';
+  } else {
+    levelEl.textContent = '✓ Low Risk Indicator';
+    levelEl.style.color = '#6B8F71';
+    descEl.textContent = 'Your responses suggest few PCOS/PCOD indicators currently. Continue healthy habits and visit a doctor regularly. If symptoms change, retake this assessment.';
+  }
+
+  window.lastRiskScore = normalized;
+}
+
+function resetChecker() {
+  document.querySelectorAll('.symptom-chip').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.checker-step').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.progress-step').forEach(p => p.classList.remove('done'));
+  document.getElementById('step-1').classList.add('active');
+  document.getElementById('prog-1').classList.add('done');
+  checkerStep = 1;
+  document.getElementById('risk-arc').style.strokeDashoffset = '314';
+  document.getElementById('risk-arc').style.transition = 'none';
+}
+
+// ── API KEY MANAGEMENT ──
+function getApiKey() {
+  const key = localStorage.getItem('ova_gemini_api_key_v2');
+  return (key && key.trim().length > 0) ? key.trim() : null;
+}
+
+function buildHeaders() {
+  return { 'Content-Type': 'application/json' };
+}
+
+function saveApiKey(val) {
+  if (!val || !val.trim()) { alert('Please paste your API key first.'); return; }
+  localStorage.setItem('ova_gemini_api_key_v2', val.trim());
+  document.getElementById('api-banner').style.display = 'none';
+  document.getElementById('api-key-input').value = '';
+  alert('✅ Gemini API key saved! You can now use the AI features.');
+}
+
+function clearApiKey() {
+  localStorage.removeItem('ova_gemini_api_key_v2');
+  document.getElementById('api-banner').style.display = 'flex';
+}
+
+// ── CHATBOT ──
+const SYSTEM_PROMPT = `You are Ova AI, a compassionate and knowledgeable women's health assistant specialising in PCOS (Polycystic Ovary Syndrome), PCOD (Polycystic Ovarian Disease), and related women's reproductive and hormonal health conditions.
+
+Your role:
+- Provide accurate, evidence-based preliminary health information and guidance
+- Answer questions about symptoms, lifestyle management, diet, and general PCOS/PCOD information
+- Be empathetic, warm, and supportive
+- ALWAYS remind users that you provide general information only and they should consult a healthcare professional for diagnosis and treatment
+
+Format responses clearly but conversationally. Use simple language. Keep responses to 3-5 sentences unless a detailed explanation is needed. Do not provide specific medication dosages or definitive diagnoses.`;
+
+let chatHistory = [];
+let isChatLoading = false;
+
+// FIX #2: Render Gemini markdown (bold, italic, lists) safely in chat bubbles
+// FIX #3: Escape HTML before processing to prevent XSS
+function applyInline(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, '<em>$1</em>')
+    .replace(/`([^`]+)`/g, '<code style="background:rgba(0,0,0,0.07);padding:1px 5px;border-radius:3px;font-size:0.88em;font-family:monospace">$1</code>');
+}
+
+function formatMessage(text) {
+  // Step 1 — Escape HTML to prevent XSS (FIX #3)
+  const safe = text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  // Step 2 — Process line-by-line for list detection (FIX #2)
+  const lines = safe.split('\n');
+  const out = [];
+  let listType = null;
+
+  function closeList() {
+    if (listType) { out.push('</' + listType + '>'); listType = null; }
+  }
+
+  for (const line of lines) {
+    const ulMatch = /^[ \t]*[-*•]\s+(.*)/.exec(line);
+    const olMatch = /^[ \t]*\d+\.\s+(.*)/.exec(line);
+
+    if (ulMatch) {
+      if (listType !== 'ul') { closeList(); out.push('<ul class="msg-list">'); listType = 'ul'; }
+      out.push('<li>' + applyInline(ulMatch[1]) + '</li>');
+    } else if (olMatch) {
+      if (listType !== 'ol') { closeList(); out.push('<ol class="msg-list">'); listType = 'ol'; }
+      out.push('<li>' + applyInline(olMatch[1]) + '</li>');
+    } else {
+      closeList();
+      if (line.trim() === '') {
+        out.push('<br>');
+      } else {
+        out.push(applyInline(line) + '<br>');
+      }
+    }
+  }
+  closeList();
+
+  // Trim trailing <br> tags
+  return out.join('').replace(/(<br>\s*)+$/, '');
+}
+
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const message = input.value.trim();
+  if (!message || isChatLoading) return;
+  input.value = '';
+  // FIX #5: Reset textarea height after sending
+  input.style.height = 'auto';
+  addMessage('user', message);
+  showTyping();
+  isChatLoading = true;
+
+  chatHistory.push({ role: 'user', parts: [{ text: message }] });
+
+  // FIX #4: Trim chat history in pairs to preserve user/model alternation
+  // Gemini API requires contents to start with a 'user' turn
+  if (chatHistory.length > 20) {
+    chatHistory = chatHistory.slice(-20);
+    // Ensure the first entry is always a user turn
+    while (chatHistory.length > 0 && chatHistory[0].role !== 'user') {
+      chatHistory = chatHistory.slice(1);
+    }
+  }
+
+  try {
+    const key = getApiKey();
+    if (!key) {
+      removeTyping();
+      document.getElementById('api-banner').style.display = 'flex';
+      addMessage('assistant', 'Please enter your Google Gemini API key at the top of the page first.');
+      isChatLoading = false;
+      return;
+    }
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`;
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: buildHeaders(),
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: chatHistory
+      })
+    });
+
+    if (!response.ok) {
+      removeTyping();
+      if (response.status === 400 || response.status === 403) {
+        localStorage.removeItem('ova_gemini_api_key_v2');
+        document.getElementById('api-banner').style.display = 'flex';
+        addMessage('assistant', '🔑 API key issue. Please check your Gemini key — it may be invalid or missing. Update it using the yellow banner.');
+      } else {
+        addMessage('assistant', '⚠️ Error ' + response.status + ': Unable to connect to Gemini API.');
+      }
+      isChatLoading = false; return;
+    }
+    const data = await response.json();
+    removeTyping();
+
+    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'I apologise, I was unable to process that. Please try again.';
+    chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+    addMessage('assistant', reply);
+  } catch (err) {
+    removeTyping();
+    addMessage('assistant', 'I apologise — I am having trouble connecting. Please check your API key or internet connection.');
+  }
+  isChatLoading = false;
+}
+
+// FIX #2 & #3: Use formatMessage() to render markdown safely instead of raw innerHTML
+function addMessage(role, text) {
+  const msgs = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg' + (role === 'user' ? ' user' : '');
+  const iconEl = document.createElement('div');
+  iconEl.className = 'msg-icon';
+  iconEl.textContent = role === 'user' ? '👤' : '🌸';
+  const bubbleEl = document.createElement('div');
+  bubbleEl.className = 'msg-bubble';
+  // User messages: escape only. AI messages: full markdown render.
+  if (role === 'user') {
+    bubbleEl.textContent = text; // safe, no HTML injection possible
+  } else {
+    bubbleEl.innerHTML = formatMessage(text);
+  }
+  div.appendChild(iconEl);
+  div.appendChild(bubbleEl);
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg'; div.id = 'typing-indicator';
+  div.innerHTML = '<div class="msg-icon">🌸</div><div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>';
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing-indicator');
+  if (t) t.remove();
+}
+
+function chatKeydown(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+}
+
+function sendQuickQ(q) {
+  document.getElementById('chat-input').value = q;
+  sendChat();
+}
+
+// ── DOCTORS ──
+const doctors = [
+  { id:1, name:'Dr. Priya Lakshmi', spec:'Gynaecology & Obstetrics', tags:['PCOS','Hormonal Disorders','Fertility'], rating:'4.9 ★', experience:'12 yrs', fee:600, available:true, specialty:'gynae', color:'#C4556A', initials:'PL' },
+  { id:2, name:'Dr. Ananya Reddy', spec:'Reproductive Endocrinology', tags:['PCOD','Insulin Resistance','IVF'], rating:'4.8 ★', experience:'9 yrs', fee:800, available:true, specialty:'repro', color:'#9B7FA0', initials:'AR' },
+  { id:3, name:'Dr. Kavitha Sharma', spec:'Endocrinology', tags:['Thyroid','Hormones','Diabetes'], rating:'4.7 ★', experience:'15 yrs', fee:700, available:false, specialty:'endo', color:'#6B8F71', initials:'KS' },
+  { id:4, name:'Dr. Meena Patel', spec:'Gynaecology', tags:['PCOS','Menstrual Disorders','Contraception'], rating:'4.9 ★', experience:'8 yrs', fee:550, available:true, specialty:'gynae', color:'#C48830', initials:'MP' },
+  { id:5, name:'Dr. Sunita Verma', spec:'Reproductive Medicine', tags:['PCOD','Fertility','IUI'], rating:'4.6 ★', experience:'11 yrs', fee:900, available:false, specialty:'repro', color:'#5A8A9F', initials:'SV' },
+  { id:6, name:'Dr. Rashmi Iyer', spec:'Endocrinology & Metabolism', tags:['PCOS','Weight Management','Insulin'], rating:'4.8 ★', experience:'7 yrs', fee:650, available:true, specialty:'endo', color:'#A05050', initials:'RI' },
+];
+
+function renderDoctors(list) {
+  const grid = document.getElementById('doctors-grid');
+  grid.innerHTML = list.map(d => `
+    <div class="doctor-card">
+      <div class="doctor-top">
+        <div class="doctor-avatar-placeholder" style="background:${d.color}">${d.initials}</div>
+        <div>
+          <div class="doctor-name">${d.name}</div>
+          <div class="doctor-spec">${d.spec}</div>
+          <div class="doctor-meta">
+            <span class="doc-badge ${d.available ? 'badge-available' : 'badge-busy'}">${d.available ? '● Available' : '○ Busy'}</span>
+            <span class="doc-rating">${d.rating} · ${d.experience}</span>
+          </div>
+        </div>
+      </div>
+      <div class="doctor-tags">${d.tags.map(t => `<span class="doc-tag">${t}</span>`).join('')}</div>
+      <div class="doctor-footer">
+        <div class="doc-fee">Consult: <span>₹${d.fee}</span></div>
+        <button class="btn-book" onclick="openBooking(${d.id})">Book Now</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterDocs(type, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const filtered = type === 'all' ? doctors
+    : type === 'available' ? doctors.filter(d => d.available)
+    : doctors.filter(d => d.specialty === type);
+  renderDoctors(filtered);
+}
+
+renderDoctors(doctors);
+
+// ── BOOKING MODAL ──
+let selectedSlot = null;
+let bookingDoc = null;
+
+function openBooking(docId) {
+  bookingDoc = doctors.find(d => d.id === docId);
+  selectedSlot = null;
+  document.getElementById('modal-doc-name').textContent = bookingDoc.name;
+  document.getElementById('modal-doc-spec').textContent = bookingDoc.spec;
+  document.getElementById('modal-doc-avatar').textContent = bookingDoc.initials;
+  document.getElementById('modal-doc-avatar').style.background = bookingDoc.color;
+  document.getElementById('confirm-msg').style.display = 'none';
+  document.getElementById('modal-content').style.display = 'block';
+
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('book-date').value = today;
+  document.getElementById('book-date').min = today;
+  updateSlots();
+
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function updateSlots() {
+  const times = ['09:00 AM','09:30 AM','10:00 AM','10:30 AM','11:00 AM','11:30 AM','02:00 PM','02:30 PM','03:00 PM','03:30 PM','04:00 PM','05:00 PM'];
+  const takenIndexes = [1, 4, 8];
+  const grid = document.getElementById('slot-grid');
+  selectedSlot = null;
+  grid.innerHTML = times.map((t, i) => {
+    const taken = takenIndexes.includes(i);
+    return `<div class="time-slot ${taken ? 'taken' : ''}" onclick="${!taken ? `selectSlot(this, '${t}')` : ''}">${t}</div>`;
+  }).join('');
+}
+
+function selectSlot(el, time) {
+  document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedSlot = time;
+}
+
+function confirmBooking() {
+  if (!selectedSlot) { alert('Please select a time slot.'); return; }
+  const date = document.getElementById('book-date').value;
+  const type = document.getElementById('book-type').value;
+  document.getElementById('modal-content').style.display = 'none';
+  document.getElementById('confirm-msg').style.display = 'block';
+  document.getElementById('confirm-details').innerHTML = `<strong>${bookingDoc.name}</strong><br>${type} · ${date} at ${selectedSlot}<br>A confirmation has been sent to your registered email.`;
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+// FIX #6: Close modal when clicking the dark overlay background
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ── REPORT GENERATOR ──
+let uploadedFiles = [];
+let isGenerating = false;
+
+function handleFiles(files) {
+  Array.from(files).forEach(f => {
+    uploadedFiles.push(f);
+    const div = document.createElement('div');
+    div.className = 'uploaded-file';
+    div.innerHTML = `📄 ${f.name} <span style="margin-left:auto;color:var(--ink-muted);font-size:0.75rem">${(f.size/1024).toFixed(1)} KB</span>`;
+    document.getElementById('upload-list').appendChild(div);
+  });
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.remove('dragging');
+  handleFiles(e.dataTransfer.files);
+}
+
+async function generateReport() {
+  if (isGenerating) return;
+  isGenerating = true;
+  const name = document.getElementById('rep-name').value.trim() || 'Patient';
+  const age = document.getElementById('rep-age').value || 'N/A';
+  const concern = document.getElementById('rep-concern').value || 'General Assessment';
+  const notes = document.getElementById('rep-notes').value.trim();
+
+  document.getElementById('generating-state').style.display = 'block';
+  document.getElementById('report-preview').classList.remove('visible');
+
+  const riskScore = window.lastRiskScore || 0;
+  const selectedSymptoms = Array.from(document.querySelectorAll('.symptom-chip.selected')).map(c => c.textContent.trim());
+
+  const prompt = `Generate a structured women's health report for a PCOS/PCOD health platform. Patient details:
+- Name: ${name}
+- Age: ${age}
+- Primary concern: ${concern}
+- Notes: ${notes || 'None provided'}
+- Risk score from symptom checker: ${riskScore}/100
+- Selected symptoms: ${selectedSymptoms.length > 0 ? selectedSymptoms.join(', ') : 'None entered yet'}
+
+Provide a JSON object (no markdown, only raw JSON) with this exact structure:
+{
+  "riskLevel": "High/Moderate/Low",
+  "hormonalSeverity": "Mild/Moderate/Severe",
+  "androgenIndicators": "Present/Possible/Not indicated",
+  "metabolicFlags": "Possible/Not indicated",
+  "symptomsNarrative": "2-sentence summary of reported symptoms",
+  "recommendations": ["rec 1", "rec 2", "rec 3", "rec 4"],
+  "nextSteps": ["step 1", "step 2", "step 3"]
+}`;
+
+  try {
+    const key = getApiKey();
+    if (!key) {
+      document.getElementById('generating-state').style.display = 'none';
+      isGenerating = false;
+      document.getElementById('api-banner').style.display = 'flex';
+      alert('Please set your Google Gemini API key first using the yellow banner at the top.');
+      return;
+    }
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: buildHeaders(),
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: 'application/json' }
+      })
+    });
+
+    if (!res.ok) {
+      document.getElementById('generating-state').style.display = 'none';
+      isGenerating = false;
+      if (res.status === 400 || res.status === 403) {
+        localStorage.removeItem('ova_gemini_api_key_v2');
+        document.getElementById('api-banner').style.display = 'flex';
+        alert('API key rejected. Please update your Google Gemini API key using the yellow banner at the top.');
+      } else {
+        alert('An error occurred while connecting to the AI.');
+      }
+      return;
+    }
+
+    const data = await res.json();
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+    const clean = text.replace(/```json|```/g, '').trim();
+    const report = JSON.parse(clean);
+
+    document.getElementById('generating-state').style.display = 'none';
+    populateReport(report, name, age, concern, riskScore, selectedSymptoms);
+    document.getElementById('report-preview').classList.add('visible');
+    document.getElementById('report-preview').scrollIntoView({ behavior: 'smooth' });
+    isGenerating = false;
+
+  } catch (err) {
+    document.getElementById('generating-state').style.display = 'none';
+    isGenerating = false;
+    alert('Report generation encountered an issue. Please ensure the AI is connected and try again.');
+  }
+}
+
+function populateReport(report, name, age, concern, riskScore, symptoms) {
+  const now = new Date();
+  document.getElementById('report-meta').textContent = `Patient: ${name} · Age: ${age} · Generated: ${now.toLocaleDateString('en-IN', {day:'numeric',month:'long',year:'numeric'})} · Concern: ${concern}`;
+
+  document.getElementById('rep-risk-score').textContent = `${riskScore} / 100`;
+  document.getElementById('rep-hormonal').textContent = report.hormonalSeverity || '—';
+  document.getElementById('rep-androgen').textContent = report.androgenIndicators || '—';
+  document.getElementById('rep-metabolic').textContent = report.metabolicFlags || '—';
+
+  const badgeClass = report.riskLevel === 'High' ? 'high' : report.riskLevel === 'Moderate' ? 'moderate' : 'low';
+  document.getElementById('report-risk-badges').innerHTML = `<span class="report-badge ${badgeClass}">${report.riskLevel || 'Low'} Risk</span>`;
+
+  const symList = document.getElementById('report-symptoms-list');
+  symList.innerHTML = symptoms.length > 0
+    ? `<p style="font-size:0.85rem;color:var(--ink);line-height:1.6">${report.symptomsNarrative || symptoms.join(', ')}</p>`
+    : `<p style="font-size:0.85rem;color:var(--ink-muted)">No symptoms entered in the symptom checker. Use the Symptom Checker for a complete report.</p>`;
+
+  const recs = document.getElementById('report-recs');
+  recs.innerHTML = (report.recommendations || []).map((r, i) => `
+    <div class="rec-item"><div class="rec-num">${i+1}</div><div class="rec-text">${r}</div></div>`).join('');
+
+  const steps = document.getElementById('report-nextsteps');
+  steps.innerHTML = (report.nextSteps || []).map((s, i) => `
+    <div class="rec-item"><div class="rec-num" style="background:var(--sage-light);color:var(--sage)">${i+1}</div><div class="rec-text">${s}</div></div>`).join('');
+
+  window.reportData = { name, age, concern, riskScore, report, symptoms, date: now.toLocaleDateString() };
+}
+
+function downloadReport() {
+  const d = window.reportData;
+  if (!d) return;
+  const content = `OVA AI HEALTH REPORT
+Generated: ${d.date}
+====================================
+
+PATIENT: ${d.name} | AGE: ${d.age}
+CONCERN: ${d.concern}
+RISK SCORE: ${d.riskScore} / 100
+RISK LEVEL: ${d.report.riskLevel}
+
+ASSESSMENT
+Hormonal Severity: ${d.report.hormonalSeverity}
+Androgen Indicators: ${d.report.androgenIndicators}
+Metabolic Flags: ${d.report.metabolicFlags}
+
+REPORTED SYMPTOMS
+${d.symptoms.length ? d.symptoms.join('\n') : 'None entered'}
+
+SYMPTOMS SUMMARY
+${d.report.symptomsNarrative || '—'}
+
+RECOMMENDATIONS
+${(d.report.recommendations || []).map((r, i) => `${i+1}. ${r}`).join('\n')}
+
+NEXT STEPS
+${(d.report.nextSteps || []).map((s, i) => `${i+1}. ${s}`).join('\n')}
+
+====================================
+DISCLAIMER: This report is AI-generated for informational purposes only.
+It does not constitute a medical diagnosis or replace professional medical advice.
+Please consult a qualified healthcare professional.
+
+Ova AI Health Platform
+`;
+
+  const blob = new Blob([content], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Ova_AI_Health_Report_${d.name.replace(/\s+/g,'_')}.txt`;
+  a.click();
+}
+
+// FIX #5: Auto-resize chat textarea as user types
+document.getElementById('chat-input').addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+});
+
+window.lastRiskScore = 0;
+</script>
+</body>
+</html>
